@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b1712">
+<title>Снежный шар</title>
+
+<script>
+/* ============================================================
+   НАСТРОЙКИ — меняйте только этот блок
+   ============================================================ */
+const CONFIG = {
+  title: "С новым годом!",   // заголовок на главной странице (общий для всех)
+
+  /* Универсальное поздравление: ссылка без ?to= или с неизвестным значением */
+  greeting: "С Новым годом! Желаю здоровья, счастья, благополучия, приятных событий и исполнения всего задуманного! Пусть новый год принесёт много поводов для радости!",
+
+  /* Получатели: ссылка .../?to=КЛЮЧ
+     Новый человек = одна новая запись (не забудьте запятую между записями).
+     name станет заголовком открытки с поздравлением. */
+  people: {
+    grandpa: {
+      name: "Дедушка",
+      greeting: "Дедушка, с Новым годом! Желаю тебе крепкого здоровья, бодрости, душевного спокойствия и побольше радостных дней. Пусть рядом всегда будут близкие люди, а каждый новый день приносит что-нибудь хорошее. Очень тебя люблю!"
+    },
+
+    grandma1: {
+      name: "Бабушка",
+      greeting: "Бабушка, с Новым годом! Желаю тебе здоровья, тепла, спокойствия и как можно больше счастливых моментов. Пусть дома всегда будет уютно, на душе - хорошо, а рядом будут любимые люди. Крепко тебя люблю!"
+    },
+
+    grandma2: {
+      name: "Бабушка",
+      greeting: "Бабушка, с Новым годом! Пусть этот год будет добрым к тебе, принесёт много поводов улыбаться, приятных новостей и хороших встреч. Желаю тебе здоровья, благополучия и душевного тепла. Очень тебя люблю!"
+    },
+
+    vasilisa: {
+      name: "Васька",
+      greeting: "Васька, с Новым годом! Желаю тебе кучу классных впечатлений, весёлых приключений, исполнения желаний и побольше поводов радоваться. Пусть новый год будет интересным, счастливым и наполненным приятными сюрпризами. Люблю тебя!"
+    },
+
+    dad: {
+      name: "Папа",
+      greeting: "Папа, с Новым годом! Желаю тебе крепкого здоровья, удачи, сил и побольше поводов гордиться собой. Пусть всё задуманное получается, все желания исполняются. Желаю, чтобы радость находилась в каждом дне, а даже в самые непростые моменты ты всегда мог заметить что-то хорошее - маленькую искорку, которая делает день светлее) Пусть год будет интересным, счастливым и наполненным тёплыми моментами. Очень тебя люблю!"
+    },
+
+    mom: {
+      name: "Мама",
+      greeting: "Мама, с Новым годом! Желаю тебе здоровья, счастья, душевного спокойствия и побольше времени для себя и своих желаний. Пусть жизнь будет наполнена лёгкими днями, приятными событиями и поводами улыбаться."
+    },
+
+    egor: {
+      name: "Егорка",
+      greeting: "Егорка, с Новым годом! Желаю тебе побольше удачи, вдохновения, интересных возможностей и успехов во всём, за что берёшься. Пусть этот год принесёт много хороших событий, исполнение желаний и счастливых моментов. Желаю тебе всегда находить что-то хорошее даже в непростых днях, замечать маленькие радости и не терять поводов улыбаться) Пусть каждый день приносит хотя бы немного света и тепла. Я очень рада, что ты есть в моей жизни, и очень тебя люблю! ❤️"
+    }
+  }
+};
+</script>
+
+<style>
+@font-face{font-family:Forum;src:url(forum-cyrillic-400-normal.woff2) format("woff2");unicode-range:U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116;font-display:swap}
+@font-face{font-family:Forum;src:url(forum-latin-400-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F;font-display:swap}
+@font-face{font-family:Cormorant;font-weight:500;src:url(cormorant-garamond-cyrillic-500-normal.woff2) format("woff2");unicode-range:U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116;font-display:swap}
+@font-face{font-family:Cormorant;font-weight:500;src:url(cormorant-garamond-latin-500-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F;font-display:swap}
+:root{
+  --evergreen:#1f3b2e; --cranberry:#7a1f2b; --cream:#f2e4d1; --cinnamon:#8b4e2f;
+  --night:#07100c;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+html,body{height:100%;overflow:hidden;background:var(--night)}
+body{font-family:Cormorant,Georgia,serif;color:var(--cream);-webkit-tap-highlight-color:transparent}
+#bg{position:fixed;inset:0;opacity:0;transition:opacity 2s ease;
+  background:
+    radial-gradient(60% 34% at 50% 48%, rgba(139,78,47,.30), transparent 100%),
+    radial-gradient(120% 75% at 50% 38%, var(--evergreen), #102019 55%, var(--night) 100%)}
+.on #bg{opacity:1}
+main{position:relative;height:100%;height:100dvh;display:flex;flex-direction:column;align-items:center;
+  padding:max(14px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom));max-width:720px;margin:0 auto}
+.reveal{opacity:0;transform:translateY(8px);transition:opacity 1.6s ease,transform 1.6s ease}
+.reveal.show{opacity:1;transform:none}
+h1{font:400 clamp(26px,8vw,44px)/1.1 Forum,Georgia,serif;text-align:center;letter-spacing:.02em;
+  overflow-wrap:anywhere;max-width:100%;min-height:1.2em;text-shadow:0 2px 18px rgba(0,0,0,.6)}
+#stageBox{flex:1;min-height:0;width:100%;display:flex;align-items:center;justify-content:center}
+#globe{display:block;opacity:0;transform:scale(.96);transition:opacity 2.2s ease,transform 2.6s cubic-bezier(.2,.7,.2,1);
+  touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:pointer}
+.on #globe{opacity:1;transform:none}
+#hint{font-size:clamp(16px,4.4vw,19px);text-align:center;color:rgba(242,228,209,.72);min-height:1.5em;margin-bottom:12px}
+nav{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;width:100%}
+button{font:400 17px/1 Forum,Georgia,serif;letter-spacing:.04em;min-height:48px;padding:0 22px;border-radius:999px;
+  cursor:pointer;color:var(--cream);background:rgba(31,59,46,.45);border:1px solid var(--cinnamon);
+  transition:background .3s,transform .2s,border-color .3s}
+@media (hover:hover){button:hover{border-color:var(--cream)}}
+button:active{transform:scale(.97)}
+button:focus-visible{outline:2px solid var(--cream);outline-offset:3px}
+button.primary{background:var(--cranberry);border-color:#9a4a3c}
+
+#card{position:fixed;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;
+  padding:max(18px,env(safe-area-inset-top)) 18px max(18px,env(safe-area-inset-bottom));
+  background:rgba(7,16,12,.82);opacity:0;visibility:hidden;transition:opacity .9s ease,visibility 0s .9s}
+#card.open{opacity:1;visibility:visible;transition:opacity .9s ease}
+.paper{position:relative;width:min(440px,100%);max-height:100%;overflow-y:auto;text-align:center;
+  background:var(--cream);color:var(--evergreen);border-radius:220px 220px 14px 14px;padding:64px 30px 30px;
+  box-shadow:0 30px 80px rgba(0,0,0,.55),inset 0 0 0 8px var(--cream),inset 0 0 0 9px var(--cinnamon);
+  transform:translateY(24px);transition:transform 1s cubic-bezier(.2,.7,.2,1)}
+#card.open .paper{transform:none}
+.paper h2{font:400 clamp(28px,8vw,40px)/1.15 Forum,Georgia,serif;color:var(--cranberry);overflow-wrap:anywhere;margin-bottom:18px}
+#cText{font-size:clamp(20px,5.4vw,23px);line-height:1.45;white-space:pre-line;overflow-wrap:anywhere}
+.paper button{margin-top:26px;color:var(--cream);background:var(--evergreen)}
+.paper{display:flex;flex-direction:column;overflow:hidden}
+.paper h2,.paper button{flex:none}
+.paper button{align-self:center}
+#cBody{flex:0 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:0 2px}
+#cBody.more{-webkit-mask-image:linear-gradient(#000 calc(100% - 44px),transparent);mask-image:linear-gradient(#000 calc(100% - 44px),transparent)}
+.paper h2,#cBody{opacity:0;transform:translateY(10px);transition:opacity .4s,transform .4s}
+#card.open h2,#card.open #cBody{opacity:1;transform:none;transition:opacity 1.2s ease .35s,transform 1.2s ease .35s}
+#card.open #cBody{transition-delay:.6s}
+@media (max-height:700px) and (orientation:portrait){
+  .paper{padding:38px 24px 22px;border-radius:120px 120px 14px 14px}
+  .paper h2{font-size:28px;margin-bottom:12px}
+  #cText{font-size:18px;line-height:1.35}
+  .paper button{margin-top:18px}
+}
+
+@media (orientation:landscape) and (max-height:560px){
+  main{display:grid;max-width:900px;grid-template-columns:1.2fr 1fr;grid-template-rows:1fr auto auto auto 1fr;column-gap:16px}
+  #stageBox{grid-column:1;grid-row:1/-1;height:100%}
+  h1{grid-column:2;grid-row:2} #hint{grid-column:2;grid-row:3;margin:10px 0 14px} nav{grid-column:2;grid-row:4}
+  .paper{border-radius:16px;padding:30px}
+}
+@media (prefers-reduced-motion:reduce){ .reveal,#globe,.paper{transform:none!important} }
+</style>
+</head>
+<body>
+<div id="bg"></div>
+<main>
+  <h1 id="name" class="reveal"></h1>
+  <div id="stageBox"><canvas id="globe" role="img" aria-label="Снежный шар с зимним городом"></canvas></div>
+  <p id="hint" class="reveal">Коснитесь шара и ведите пальцем — зажгите свет</p>
+  <nav class="reveal" id="nav">
+    <button id="shake" type="button">Встряхнуть шар</button>
+    <button id="open" type="button" class="primary">Открыть поздравление</button>
+  </nav>
+</main>
+
+<div id="card" role="dialog" aria-modal="true" aria-labelledby="cName">
+  <div class="paper">
+    <h2 id="cName"></h2>
+    <div id="cBody" tabindex="0"><p id="cText"></p></div>
+    <button id="close" type="button">Вернуться к шару</button>
+  </div>
+</div>
+
+<script>
+"use strict";
+(() => {
+const $ = id => document.getElementById(id);
+
+/* ---------- персонализация ---------- */
+const to = (new URLSearchParams(location.search).get("to") || "").trim().toLowerCase();
+const person = Object.prototype.hasOwnProperty.call(CONFIG.people, to) ? CONFIG.people[to] : null;
+$("name").textContent = CONFIG.title;
+$("cName").textContent = person ? person.name : CONFIG.title;
+$("cText").textContent = person ? person.greeting : CONFIG.greeting;
+
+/* ---------- геометрия (в пикселях исходной картинки шара) ---------- */
+const IMG_W = 1230, IMG_H = 1278;            // картинка шара
+const PAD_X = -90, VIEW_W = 1050, VIEW_H = 1290; // обрезаем пустые поля по бокам
+const CX = 613, CY = 508, R = 478;           // сфера купола
+const BX = 133, BY = 28, BW = 960, BH = 864; // область внутренних слоёв
+const rimY = x => 878 - 30 * ((x - CX) / 338) ** 2;   // край подставки
+const inside = (x, y, m = 0) => Math.hypot(x - CX, y - CY) <= R - m && y <= rimY(x) - m;
+
+const canvas = $("globe"), ctx = canvas.getContext("2d");
+let K = 1; // пикселей канваса на 1 единицу картинки
+
+function resize() {
+  const box = $("stageBox").getBoundingClientRect();
+  const s = Math.max(.1, Math.min(box.width / VIEW_W, box.height / VIEW_H));
+  canvas.style.width = VIEW_W * s + "px";
+  canvas.style.height = VIEW_H * s + "px";
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const k = Math.min(s * dpr, 1.15);
+  canvas.width = Math.round(VIEW_W * k);
+  canvas.height = Math.round(VIEW_H * k);
+  K = canvas.width / VIEW_W;
+}
+
+/* ---------- загрузка слоёв ---------- */
+const img = {};
+const load = n => new Promise((ok, fail) => {
+  const i = new Image();
+  i.onload = () => { img[n] = i; ok(); };
+  i.onerror = () => fail(new Error(n));
+  i.src = (window.ASSETS && window.ASSETS[n]) || n + ".webp";
+});
+
+/* ---------- вспомогательные холсты ---------- */
+const make = (w, h) => Object.assign(document.createElement("canvas"), { width: w, height: h });
+const LS = .6;                                  // разрешение карты света
+const lightMap = make(BW * LS, BH * LS), lctx = lightMap.getContext("2d");
+const part = make(BW * LS, BH * LS), pctx = part.getContext("2d");
+const night = make(BW, BH);
+
+function buildNight() {                          // город в вечерних холодных тонах
+  const c = night.getContext("2d");
+  c.drawImage(img.city, 0, 0);
+  c.globalCompositeOperation = "multiply";
+  c.fillStyle = "#77849c";
+  c.fillRect(0, 0, BW, BH);
+  c.globalCompositeOperation = "destination-in";
+  c.drawImage(img.city, 0, 0);
+}
+
+/* ---------- спрайты ---------- */
+function dot(rgb, soft) {
+  const c = make(64, 64), g = c.getContext("2d"), r = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+  r.addColorStop(0, `rgba(${rgb},1)`);
+  r.addColorStop(soft, `rgba(${rgb},.75)`);
+  r.addColorStop(1, `rgba(${rgb},0)`);
+  g.fillStyle = r; g.fillRect(0, 0, 64, 64);
+  return c;
+}
+function crystal(rgb) {
+  const c = make(64, 64), g = c.getContext("2d");
+  g.drawImage(dot(rgb, .2), 12, 12, 40, 40);
+  g.translate(32, 32); g.strokeStyle = `rgb(${rgb})`; g.lineWidth = 3.2; g.lineCap = "round";
+  for (let i = 0; i < 6; i++) {
+    g.rotate(Math.PI / 3);
+    g.beginPath(); g.moveTo(0, 0); g.lineTo(0, -27);
+    g.moveTo(0, -15); g.lineTo(-7, -22); g.moveTo(0, -15); g.lineTo(7, -22); g.stroke();
+  }
+  return c;
+}
+const SPR = {
+  soft: dot("240,244,255", .35), crystal: crystal("255,250,240"), bokeh: dot("225,232,248", .7),
+  gold: dot("255,196,104", .25), goldCrystal: crystal("255,210,130")
+};
+
+/* ---------- снег ---------- */
+const rnd = (a, b) => a + Math.random() * (b - a);
+function spawn(f, top) {
+  for (let i = 0; i < 20; i++) {
+    f.x = rnd(CX - R, CX + R);
+    f.y = top ? rnd(CY - R, CY - R * .55) : rnd(CY - R, 850);
+    if (inside(f.x, f.y, f.r)) return f;
+  }
+  f.x = CX; f.y = CY - R + 40; return f;
+}
+function flake(layer) {
+  const near = layer === 2, far = layer === 0;
+  const r = far ? rnd(2, 4) : near ? rnd(8, 16) : rnd(3.5, 8);
+  const f = {
+    layer, r, a: far ? rnd(.3, .65) : near ? rnd(.4, .8) : rnd(.55, .95),
+    vy: far ? rnd(14, 26) : near ? rnd(48, 75) : rnd(28, 48),
+    sway: rnd(5, 22), w: rnd(.4, 1.4), ph: rnd(0, 7), rot: rnd(0, 7), spin: rnd(-.6, .6),
+    vx: 0, ux: 0, uy: 0,
+    kind: near ? (Math.random() < .25 ? "bokeh" : "crystal") : (!far && Math.random() < .45 ? "crystal" : "soft")
+  };
+  return spawn(f, false);
+}
+const FLAKES = [];
+for (let i = 0; i < 90; i++) FLAKES.push(flake(0));
+for (let i = 0; i < 70; i++) FLAKES.push(flake(1));
+for (let i = 0; i < 18; i++) FLAKES.push(flake(2));
+const FAR = FLAKES.filter(f => f.layer === 0), FRONT = FLAKES.filter(f => f.layer > 0);
+
+const MOTES = Array.from({ length: 46 }, () => {
+  const m = { r: rnd(2.5, 6), ph: rnd(0, 7), vx: 0, vy: 0, orbit: rnd(.5, 1.6) * (Math.random() < .5 ? -1 : 1), d: rnd(20, 120) };
+  return spawn(m, false);
+});
+
+/* взвесь из сугроба: видна только во время бури */
+const DUST = Array.from({ length: 150 }, () => spawn({ r: rnd(4, 10.5), ph: rnd(0, 7), vx: 0, vy: 0 }, false));
+function drawDust(dt, t) {
+  if (storm < .03) return;
+  const a = Math.min(1, storm * 1.5);
+  for (const f of DUST) {
+    const dx = f.x - CX, dy = f.y - CY;
+    f.vx += (-dy * 2.6 + Math.sin(f.y * .023 + t * 4 + f.ph) * 700) * storm * dt;
+    f.vy += ( dx * 2.6 + Math.cos(f.x * .021 - t * 3 + f.ph) * 700) * storm * dt;
+    const damp = Math.exp(-dt * 1.4);
+    f.vx *= damp; f.vy = f.vy * damp + 60 * dt;
+    f.x += f.vx * dt; f.y += f.vy * dt;
+    if (!inside(f.x, f.y, f.r + 3)) { const c = clampToDome(f); f.x = c.x; f.y = c.y; f.vx *= -.4; f.vy *= -.4; }
+    sprite(SPR.soft, f.x, f.y, f.r, a * .9);
+  }
+  ctx.globalAlpha = 1;
+}
+
+/* ---------- встряхивание ---------- */
+let storm = 0, lastShake = -1e9;
+function shake(power = 1) {
+  storm = Math.min(1.3, storm + power);
+  for (const f of FLAKES) {
+    const a = rnd(0, Math.PI * 2), s = rnd(220, 760) * power * (.5 + f.layer * .35);
+    f.ux += Math.cos(a) * s;
+    f.uy += Math.sin(a) * s - rnd(100, 420) * power;  // подброс с сугроба
+  }
+  // часть снега взлетает со дна
+  for (const f of DUST) {
+    f.x = rnd(CX - 320, CX + 320); f.y = rnd(700, 830);
+    f.vx = rnd(-500, 500) * power; f.vy = rnd(-900, -200) * power;
+  }
+  for (const f of FLAKES) if (Math.random() < .35) { f.x = rnd(CX - 280, CX + 280); f.y = rnd(720, 830); }
+  if (navigator.vibrate && navigator.userActivation?.hasBeenActive) navigator.vibrate(35);
+}
+
+function keepInside(f) {
+  const dx = f.x - CX, dy = f.y - CY, d = Math.hypot(dx, dy), max = R - f.r - 3;
+  if (d > max) {                       // мягкий отскок от стекла
+    const nx = dx / d, ny = dy / d;
+    f.x = CX + nx * max; f.y = CY + ny * max;
+    const vn = f.ux * nx + f.uy * ny;
+    if (vn > 0) { f.ux -= 1.6 * vn * nx; f.uy -= 1.6 * vn * ny; }
+  }
+}
+
+function updateSnow(dt, t) {
+  const damp = Math.exp(-dt * 1.15);
+  storm *= Math.exp(-dt * .75);
+  for (const f of FLAKES) {
+    if (storm > .02) {                 // вихрь и турбулентность
+      const dx = f.x - CX, dy = f.y - CY;
+      f.ux += (-dy * 2.2 + Math.sin(f.y * .019 + t * 3.1 + f.ph) * 520) * storm * dt;
+      f.uy += ( dx * 2.2 + Math.cos(f.x * .017 - t * 2.7 + f.ph) * 520) * storm * dt;
+    }
+    f.ux *= damp; f.uy *= damp;
+    f.x += (f.ux + Math.sin(t * f.w + f.ph) * f.sway) * dt;
+    f.y += (f.uy + f.vy) * dt;
+    f.rot += (f.spin + f.ux * .006) * dt;
+    keepInside(f);
+    if (f.y > rimY(f.x) - f.r - 4) {
+      if (storm > .1) { f.y = rimY(f.x) - f.r - 4; f.uy = -Math.abs(f.uy) * .5; }
+      else spawn(f, true);
+    }
+  }
+}
+
+/* ---------- свет ---------- */
+const light = { x: CX, y: 620, tx: CX, ty: 620, power: 0, hold: 0, id: null };
+
+function toGlobe(e) {
+  const b = canvas.getBoundingClientRect();
+  return { x: (e.clientX - b.left) / b.width * VIEW_W - PAD_X, y: (e.clientY - b.top) / b.height * VIEW_H };
+}
+function clampToDome(p) {
+  let { x, y } = p;
+  const d = Math.hypot(x - CX, y - CY), max = R - 14;
+  if (d > max) { x = CX + (x - CX) / d * max; y = CY + (y - CY) / d * max; }
+  return { x, y: Math.min(y, rimY(x) - 10) };
+}
+canvas.addEventListener("pointerdown", e => {
+  const p = toGlobe(e);
+  if (!inside(p.x, p.y) || light.id !== null) return;
+  e.preventDefault();
+  light.id = e.pointerId;
+  try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
+  light.tx = p.x; light.ty = p.y; light.hold = 0;
+  if (light.power < .06) { light.x = p.x; light.y = p.y; }
+  listenMotion();
+  $("hint").classList.remove("show");
+});
+canvas.addEventListener("pointermove", e => {
+  if (e.pointerId !== light.id) return;
+  const p = clampToDome(toGlobe(e));
+  light.tx = p.x; light.ty = p.y;
+});
+const release = e => { if (e.pointerId === light.id) light.id = null; };
+["pointerup", "pointercancel", "lostpointercapture"].forEach(n => canvas.addEventListener(n, release));
+canvas.addEventListener("contextmenu", e => e.preventDefault());
+window.addEventListener("blur", () => light.id = null);
+
+function updateLight(dt) {
+  const follow = 1 - Math.exp(-dt * 11);
+  light.x += (light.tx - light.x) * follow;
+  light.y += (light.ty - light.y) * follow;
+  if (light.id !== null) {
+    light.hold += dt;
+    const goal = .62 + .38 * Math.min(1, light.hold / 2.2);
+    light.power += (goal - light.power) * (1 - Math.exp(-dt * 4.5));
+  } else {
+    light.power *= Math.exp(-dt * 1.25);
+    if (light.power < .004) light.power = 0;
+  }
+}
+
+function updateMotes(dt, t) {
+  const p = light.power;
+  for (const m of MOTES) {
+    const dx = light.x - m.x, dy = light.y - m.y, d = Math.hypot(dx, dy) || 1;
+    if (light.id !== null) {               // притяжение + лёгкое кружение
+      const pull = (d - m.d) * 3.2 * p;
+      m.vx += (dx / d * pull - dy / d * 150 * m.orbit * p) * dt;
+      m.vy += (dy / d * pull + dx / d * 150 * m.orbit * p) * dt;
+    }
+    m.vx += Math.sin(t * .7 + m.ph) * 14 * dt;
+    m.vy += Math.cos(t * .6 + m.ph * 2) * 12 * dt;
+    m.vx += (Math.random() - .5) * storm * 2400 * dt;
+    m.vy += (Math.random() - .5) * storm * 2400 * dt;
+    const damp = Math.exp(-dt * 1.6);
+    m.vx *= damp; m.vy *= damp;
+    m.x += m.vx * dt; m.y += m.vy * dt;
+    if (!inside(m.x, m.y, 8)) {
+      const c = clampToDome(m); m.x = c.x; m.y = c.y; m.vx *= -.4; m.vy *= -.4;
+    }
+  }
+}
+
+/* Освещение сцены: цвет поверхностей города умножается на свет,
+   а карты рельефа подсвечивают только грани, повёрнутые к источнику. */
+function radial(g, x, y, r, stops) {
+  const q = g.createRadialGradient(x, y, 0, x, y, r);
+  stops.forEach(s => q.addColorStop(s[0], s[1]));
+  return q;
+}
+function drawRelit() {
+  const p = light.power, x = (light.x - BX) * LS, y = (light.y - BY) * LS;
+  const w = lightMap.width, h = lightMap.height, r = (270 + 90 * p) * LS;
+
+  // 1) прямой тёплый свет на поверхностях
+  lctx.globalCompositeOperation = "source-over";
+  lctx.clearRect(0, 0, w, h);
+  lctx.drawImage(img.city, 0, 0, w, h);
+  lctx.globalCompositeOperation = "multiply";
+  lctx.fillStyle = radial(lctx, x, y, r, [[0, "#fff0cf"], [.3, "#d9a764"], [.65, "#5a3318"], [1, "#000"]]);
+  lctx.fillRect(0, 0, w, h);
+  lctx.globalCompositeOperation = "destination-in";
+  lctx.drawImage(img.city, 0, 0, w, h);
+  ctx.globalCompositeOperation = "lighter";
+  ctx.globalAlpha = p * .82;
+  ctx.drawImage(lightMap, BX, BY, BW, BH);
+
+  // 2) грани, обращённые к свету
+  const sides = [
+    ["rl", "x", x, 1], ["rr", "x", x, -1],   // пиксели правее света видят левые грани
+    ["rt", "y", y, 1], ["rb", "y", y, -1]
+  ];
+  for (const [name, axis, at, dir] of sides) {
+    pctx.globalCompositeOperation = "source-over";
+    pctx.clearRect(0, 0, w, h);
+    pctx.drawImage(img[name], 0, 0, w, h);
+    pctx.globalCompositeOperation = "multiply";
+    const soft = 45 * LS;
+    const g = axis === "x"
+      ? pctx.createLinearGradient(at - soft * dir, 0, at + soft * dir, 0)
+      : pctx.createLinearGradient(0, at - soft * dir, 0, at + soft * dir);
+    g.addColorStop(0, "#000"); g.addColorStop(1, "#fff");
+    pctx.fillStyle = g; pctx.fillRect(0, 0, w, h);
+    pctx.fillStyle = radial(pctx, x, y, r * 1.15, [[0, "#ffd595"], [.55, "#8a5a2c"], [1, "#000"]]);
+    pctx.fillRect(0, 0, w, h);
+    ctx.globalAlpha = p * .7;
+    ctx.drawImage(part, BX, BY, BW, BH);
+  }
+  ctx.globalAlpha = 1;
+  ctx.globalCompositeOperation = "source-over";
+}
+
+/* ---------- отрисовка ---------- */
+function domePath() {
+  ctx.beginPath();
+  const a0 = Math.atan2(848 - CY, -338), a1 = Math.atan2(848 - CY, 338);
+  ctx.arc(CX, CY, R - 2, a0, a1 + Math.PI * 2);
+  ctx.quadraticCurveTo(CX, 908, CX + (R - 2) * Math.cos(a0), CY + (R - 2) * Math.sin(a0));
+  ctx.closePath();
+}
+function sprite(s, x, y, r, a, rot) {
+  ctx.globalAlpha = a;
+  if (rot === undefined) ctx.drawImage(s, x - r, y - r, r * 2, r * 2);
+  else {
+    ctx.save(); ctx.translate(x, y); ctx.rotate(rot);
+    ctx.drawImage(s, -r, -r, r * 2, r * 2); ctx.restore();
+  }
+}
+function drawFlakes(list) {
+  const p = light.power;
+  for (const f of list) {
+    const cr = f.kind === "crystal";
+    const a = f.kind === "bokeh" ? f.a * .42 : f.a;
+    sprite(SPR[f.kind], f.x, f.y, f.r, a, cr ? f.rot : undefined);
+    if (p > .01) {                       // золотой отсвет на ближних снежинках
+      const g = p * Math.max(0, 1 - Math.hypot(f.x - light.x, f.y - light.y) / 250);
+      if (g > .02) {
+        ctx.globalCompositeOperation = "lighter";
+        sprite(cr ? SPR.goldCrystal : SPR.gold, f.x, f.y, f.r * 1.5, Math.min(1, g * 1.5), cr ? f.rot : undefined);
+        ctx.globalCompositeOperation = "source-over";
+      }
+    }
+  }
+  ctx.globalAlpha = 1;
+}
+
+/* огни зажигаются по очереди после открытия */
+const LAMPS = [[410,330],[240,590],[520,430],[760,520],[480,620],[700,380],[300,420],[640,700],[850,600],[560,280],[380,720],[800,430]];
+function drawLights(intro, t) {
+  ctx.globalCompositeOperation = "lighter";
+  const breathe = .5 + .035 * Math.sin(t * 1.3) + .025 * Math.sin(t * 2.9);
+  if (intro >= 4.6) {
+    ctx.globalAlpha = breathe;
+    ctx.drawImage(img.lights, BX, BY);
+  } else {
+    lctx.globalCompositeOperation = "source-over";
+    lctx.clearRect(0, 0, lightMap.width, lightMap.height);
+    LAMPS.forEach(([x, y], i) => {
+      const k = Math.min(1, Math.max(0, (intro - 1 - i * .22) / 1.1));
+      if (!k) return;
+      const lx = (x - BX) * LS, ly = (y - BY) * LS, r = (90 + 150 * k) * LS;
+      lctx.fillStyle = radial(lctx, lx, ly, r, [[0, `rgba(255,255,255,${k})`], [.6, `rgba(255,255,255,${k})`], [1, "rgba(255,255,255,0)"]]);
+      lctx.fillRect(lx - r, ly - r, r * 2, r * 2);
+    });
+    const all = Math.min(1, Math.max(0, (intro - 3.4) / 1.2));
+    lctx.fillStyle = `rgba(255,255,255,${all})`;
+    lctx.fillRect(0, 0, lightMap.width, lightMap.height);
+    lctx.globalCompositeOperation = "source-in";
+    lctx.drawImage(img.lights, 0, 0, lightMap.width, lightMap.height);
+    ctx.globalAlpha = breathe;
+    ctx.drawImage(lightMap, BX, BY, BW, BH);
+  }
+  ctx.globalAlpha = 1;
+  ctx.globalCompositeOperation = "source-over";
+}
+
+function draw(t, intro) {
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  ctx.setTransform(K, 0, 0, K, PAD_X * K, 0);
+
+  // тень под подставкой
+  ctx.save(); ctx.translate(CX, 1225); ctx.scale(1, .1);
+  ctx.fillStyle = radial(ctx, 0, 0, 540, [[0, "rgba(0,0,0,.75)"], [.7, "rgba(0,0,0,.45)"], [1, "rgba(0,0,0,0)"]]);
+  ctx.beginPath(); ctx.arc(0, 0, 540, 0, 7); ctx.fill(); ctx.restore();
+
+  ctx.drawImage(img.globe, 0, 0, IMG_W, IMG_H);   // шар и подставка — неподвижны
+
+  ctx.save(); domePath(); ctx.clip();
+  const p = light.power;
+
+  drawFlakes(FAR);                                // дальний снег — за домами
+  if (p > .003) {                                 // рассеянный свет в воздухе
+    ctx.globalCompositeOperation = "screen";
+    ctx.fillStyle = radial(ctx, light.x, light.y, 340, [[0, `rgba(255,188,96,${.62 * p})`], [.4, `rgba(190,116,58,${.25 * p})`], [1, "rgba(139,78,47,0)"]]);
+    ctx.fillRect(BX, BY, BW, BH);
+    ctx.globalCompositeOperation = "source-over";
+  }
+  const lit = Math.min(1, Math.max(0, (intro - 1) / 3.5));
+  ctx.drawImage(night, BX, BY);
+  ctx.globalAlpha = .3 * lit; ctx.drawImage(img.city, BX, BY); ctx.globalAlpha = 1;
+  drawLights(intro, t);
+  if (p > .003) drawRelit();
+  ctx.drawImage(img.snow, BX, BY);                // город утоплен в сугроб
+  if (p > .003) {                                 // отсвет на сугробе
+    ctx.globalCompositeOperation = "soft-light";
+    ctx.fillStyle = radial(ctx, light.x, light.y, 330, [[0, `rgba(255,170,60,${p})`], [1, "rgba(255,170,60,0)"]]);
+    ctx.fillRect(BX, BY, BW, BH);
+    ctx.globalCompositeOperation = "source-over";
+  }
+
+  ctx.globalCompositeOperation = "lighter";       // световые частицы
+  for (const m of MOTES) {
+    const near = p * Math.max(0, 1 - Math.hypot(m.x - light.x, m.y - light.y) / 260);
+    const tw = .5 + .5 * Math.sin(t * 1.7 + m.ph * 3);
+    sprite(SPR.gold, m.x, m.y, m.r * (1.4 + near * 1.6), Math.min(1, .08 + .16 * tw + near * .9));
+  }
+  if (p > .003) {                                 // сердце источника
+    sprite(SPR.gold, light.x, light.y, 62 + 28 * p, .55 * p);
+    sprite(SPR.soft, light.x, light.y, 13 + 7 * p, .7 * p);
+  }
+  ctx.globalAlpha = 1;
+  ctx.globalCompositeOperation = "source-over";
+
+  drawFlakes(FRONT);
+  drawDust(frameDt, t);
+
+  ctx.globalCompositeOperation = "screen";        // стекло и отражения
+  ctx.drawImage(img.glass, BX, BY);
+  if (p > .003) {                                 // отблеск источника на внутренней стенке
+    const dx = light.x - CX, dy = light.y - CY, d = Math.hypot(dx, dy) || 1;
+    const a = p * Math.min(1, d / (R * .8));
+    ctx.strokeStyle = `rgba(255,200,120,${.55 * a})`;
+    ctx.lineCap = "round";
+    const ang = Math.atan2(dy, dx);
+    for (const w of [26, 14, 5]) {
+      ctx.lineWidth = w; ctx.globalAlpha = .28;
+      ctx.beginPath(); ctx.arc(CX, CY, R - 18, ang - .28, ang + .28); ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+  }
+  ctx.restore();
+  ctx.globalCompositeOperation = "source-over";
+}
+
+/* ---------- главный цикл ---------- */
+let prev = 0, clock = 0, frameDt = 0;
+function frame(now) {
+  const dt = Math.min(.05, (now - (prev || now)) / 1000);
+  prev = now; clock += dt; frameDt = dt;
+  updateSnow(dt, clock);
+  updateLight(dt);
+  updateMotes(dt, clock);
+  draw(clock, clock);
+  requestAnimationFrame(frame);
+}
+
+/* ---------- датчик движения ---------- */
+let motionOn = false, last = null, jolts = 0, joltAt = 0;
+function onMotion(e) {
+  const a = e.accelerationIncludingGravity;
+  if (!a || a.x === null || document.hidden) return;
+  if (last) {
+    const d = Math.hypot(a.x - last.x, a.y - last.y, a.z - last.z), now = performance.now();
+    if (d > 13) {
+      jolts = now - joltAt < 500 ? jolts + 1 : 1; joltAt = now;
+      if (jolts >= 2 && now - lastShake > 700) { lastShake = now; shake(Math.min(1, d / 28)); }
+    }
+  }
+  last = { x: a.x, y: a.y, z: a.z };
+}
+async function listenMotion() {
+  if (motionOn || !window.DeviceMotionEvent) return;
+  motionOn = true;
+  try {
+    if (typeof DeviceMotionEvent.requestPermission === "function") {  // iPhone
+      if (await DeviceMotionEvent.requestPermission() !== "granted") return;
+    }
+    window.addEventListener("devicemotion", onMotion);
+  } catch (_) { motionOn = false; } // попросим снова по нажатию кнопки
+}
+document.addEventListener("visibilitychange", () => { last = null; prev = 0; light.id = null; });
+
+/* ---------- интерфейс ---------- */
+$("shake").addEventListener("click", () => { shake(1); listenMotion(); });
+const card = $("card"), main = document.querySelector("main");
+function setCard(open) {
+  card.classList.toggle("open", open);
+  main.inert = open;
+  light.id = null;
+  setTimeout(() => (open ? $("close") : $("open")).focus({ preventScroll: true }), 50);
+}
+const body = $("cBody");
+const fade = () => body.classList.toggle("more", body.scrollHeight - body.scrollTop - body.clientHeight > 4);
+body.addEventListener("scroll", fade, { passive: true });
+window.addEventListener("resize", fade);
+$("open").addEventListener("click", () => { body.scrollTop = 0; setCard(true); requestAnimationFrame(fade); });
+$("close").addEventListener("click", () => setCard(false));
+document.addEventListener("keydown", e => { if (e.key === "Escape" && card.classList.contains("open")) setCard(false); });
+
+/* ---------- запуск ---------- */
+const show = (id, ms) => setTimeout(() => $(id).classList.add("show"), ms);
+Promise.all(["globe", "city", "lights", "glass", "snow", "rl", "rr", "rt", "rb"].map(load)).then(() => {
+  buildNight();
+  resize();
+  new ResizeObserver(resize).observe($("stageBox"));
+  requestAnimationFrame(frame);
+  requestAnimationFrame(() => document.body.classList.add("on"));
+  show("name", 3600); show("hint", 4600); show("nav", 4200);
+  window.__globe = { light, FLAKES, shake, inside, state: () => ({ storm, clock }) };
+}).catch(err => {
+  console.error(err);
+  $("hint").textContent = "Не удалось загрузить картинки. Обновите страницу.";
+  $("hint").classList.add("show");
+});
+})();
+</script>
+</body>
+</html>
